@@ -35,12 +35,28 @@ updates:
       - dependency-type: all
     # Lock-only bumps; the >= floors in pyproject.toml are never edited.
     versioning-strategy: lockfile-only
-    # Minor and patch updates arrive as one PR; a major update is its own PR per package (not ignored).
+    # Minor and patch updates of the ML stack arrive as one PR (ml-stack); every other minor and patch update except ruff arrives as one PR (python-minor-patch); each ruff update and each major update is its own PR (not ignored). ml-stack is listed first so its packages land there.
     groups:
+      ml-stack:
+        applies-to: version-updates
+        patterns:
+          - transformers
+          - tokenizers
+          - huggingface-hub
+          - torch
+          - peft
+          - accelerate
+          - bitsandbytes
+          - safetensors
+        update-types:
+          - minor
+          - patch
       python-minor-patch:
         applies-to: version-updates
         patterns:
           - "*"
+        exclude-patterns:
+          - ruff
         update-types:
           - minor
           - patch
