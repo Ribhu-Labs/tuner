@@ -1,6 +1,6 @@
 # Test Suite: Infrastructure & Tooling (`INF`)
 
-Tests for the tooling *around* the pipeline: MinIO bootstrap + IAM, the MLflow server, Docker images, compose config, Hugging Face interaction, and failure behavior when infrastructure is absent. Specs under test: [05-infrastructure.md](../05-infrastructure.md), [04-model-adapters.md](../04-model-adapters.md). Files: `tests/integration/test_infra.py`, `tests/unit/test_infra_static.py`, `tests/unit/test_check_workflow_pins.py`, `tests/slow/test_containers.py`, `tests/slow/test_scale.py`. Built in T04 (001–007), T09 (010–011), T14 (012), T15 exercises the slow lane.
+Tests for the tooling *around* the pipeline: MinIO bootstrap + IAM, the MLflow server, Docker images, compose config, Hugging Face interaction, and failure behavior when infrastructure is absent. Specs under test: [05-infrastructure.md](../05-infrastructure.md), [04-model-adapters.md](../04-model-adapters.md). Files: `tests/integration/test_infra.py`, `tests/unit/test_infra_static.py`, `tests/unit/test_check_workflow_pins.py`, `tests/slow/test_containers.py`, `tests/slow/test_scale.py`. Built in T04 (`INF-I-001..005` and every `INF-U` case in the "Static config checks (unit)" and "CI workflow pin checker (unit)" sections), T09 (`INF-U-010..011`), T14 (`INF-I-012`); T15 exercises the slow lane. A new case in those two sections is part of T04's suite without a build-plan edit.
 
 ## Setup
 

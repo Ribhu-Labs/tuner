@@ -46,7 +46,7 @@ A spec ambiguity found along the way is resolved **in the docs**, not in a code 
 ### T04 — Compose infra & MinIO bootstrap
 **Goal:** local environment per [05 §1–§2, §5](05-infrastructure.md).
 **Files:** `docker-compose.yaml`, `docker/base.Dockerfile`, `scripts/bootstrap_minio.py` (buckets incl. `tuner-mlflow`, per-stage users + policies from the IAM matrix), `.env.example`.
-**Accept:** fresh `docker compose up -d` yields healthy MinIO + MLflow; INF-I-001..005 and INF-U-006..007 pass ([08 infra.md](08-test-specs/infra.md)) — including the full IAM matrix sweep and the MLflow proxied-artifact round-trip. INF-I-005 is scoped to `StorageClient` at this task (see the footnote on that case in [08 infra.md](08-test-specs/infra.md)) since no stage CLI does real storage I/O until T06.
+**Accept:** fresh `docker compose up -d` yields healthy MinIO + MLflow; INF-I-001..005 and every INF-U case in the "Static config checks (unit)" and "CI workflow pin checker (unit)" sections of [08 infra.md](08-test-specs/infra.md) pass (the section lists, not a frozen ID range, define the set: a case added there is in this task's suite; `INF-U-010..011` belong to T09) — including the full IAM matrix sweep and the MLflow proxied-artifact round-trip. INF-I-005 is scoped to `StorageClient` at this task (see the footnote on that case in [08 infra.md](08-test-specs/infra.md)) since no stage CLI does real storage I/O until T06.
 **Verify:** `python scripts/check_iam.py` prints the full matrix result; `uv run pytest -m integration tests/integration/test_infra.py`.
 
 ### T05 — Fixtures & mock judge
