@@ -17,8 +17,10 @@ model on real GPU hardware) — nothing here is inferred from the spec alone.
 | Python 3.11+ | Tuner's runtime | — |
 | [`uv`](https://docs.astral.sh/uv/) | dependency/environment management — the only supported way to install and run Tuner | `uv 0.12.9` |
 | Docker + the `docker compose` CLI plugin (not the legacy standalone `docker-compose`) | local MinIO (object storage) + MLflow | `Docker 29.2.1` / Compose plugin `v5.0.2` |
-| An NVIDIA GPU + drivers (optional) | only needed for `train`/`smoke` against the real default model, `gemma-e4b`; the fixture-scale path below runs entirely on CPU | — |
+| An NVIDIA GPU + driver >= 580 (optional) | only needed for `train`/`smoke` against the real default model, `gemma-e4b`; the fixture-scale path below runs entirely on CPU. CUDA 13 is the supported minimum; the container adds a start-up check, see the note below the table | `580.178.04` (Linux), bf16 matmul on torch 2.15 |
 | [Hugging Face](https://huggingface.co) account + [access token](https://huggingface.co/settings/tokens) | generates `HF_TOKEN`; needed by Tokenizer/Trainer/Smoke-test to pull the base model (even public/ungated repositories require authentication) | — |
+
+**GPU stages (`train`, `smoke`): CUDA 13 minimum, NVIDIA driver 580 or newer.** The locked torch wheels bundle CUDA 13 libraries and the `trainer` image is built on `nvidia/cuda:13.2.1-runtime-ubuntu24.04`. You do not install a CUDA toolkit, only the host driver (check it with `nvidia-smi`, `Driver Version`). In the host-venv fallback, driver >= 580 is the whole rule. In the container the image adds its own start-up check, which can refuse some drivers above 580 (581 to 589, 591 to 594): the exact rule, its source and what was and was not verified (only driver `580.178.04`, no `train` or `smoke` run) are in [spec/05-infrastructure.md §3](spec/05-infrastructure.md).
 
 **Minimum Compose plugin: v2.26.0.** The unit suite (INF-U-007, run by
 `./scripts/gate.sh`) calls `docker compose -f docker-compose.yaml --profile '*'
