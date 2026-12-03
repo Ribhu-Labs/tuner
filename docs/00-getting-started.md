@@ -17,8 +17,10 @@ model on real GPU hardware) — nothing here is inferred from the spec alone.
 | Python 3.11+ | Tuner's runtime | — |
 | [`uv`](https://docs.astral.sh/uv/) | dependency/environment management — the only supported way to install and run Tuner | `uv 0.12.9` |
 | Docker + the `docker compose` CLI plugin (not the legacy standalone `docker-compose`) | local MinIO (object storage) + MLflow | `Docker 29.2.1` / Compose plugin `v5.0.2` |
-| An NVIDIA GPU + drivers (optional) | only needed for `train`/`smoke` against the real default model, `gemma-e4b`; the fixture-scale path below runs entirely on CPU | — |
+| An NVIDIA GPU + driver >= 580 (optional) | only needed for `train`/`smoke` against the real default model, `gemma-e4b`; the fixture-scale path below runs entirely on CPU. CUDA 13 is the supported minimum; see the note below the table | `580.178.04` (Linux), bf16 matmul on torch 2.15 |
 | [Hugging Face](https://huggingface.co) account + [access token](https://huggingface.co/settings/tokens) | generates `HF_TOKEN`; needed by Tokenizer/Trainer/Smoke-test to pull the base model (even public/ungated repositories require authentication) | — |
+
+**GPU stages (`train`, `smoke`): CUDA 13 minimum, NVIDIA driver 580 or newer.** The locked torch wheels bundle CUDA 13 libraries (`uv.lock`: `torch` 2.15.0, `nvidia-cuda-runtime` 13.2.x), and the `trainer` image is built on `nvidia/cuda:13.2.1-runtime-ubuntu24.04`. You do not install a CUDA toolkit: only the host driver matters, for the host-venv fallback and for the container toolkit alike. NVIDIA documents driver >= 580 as the minimum for any CUDA 13.x application under minor-version compatibility (CUDA Toolkit release notes, Table 3), and driver branch R580 as CUDA 13.0's own; a CUDA 12.x-era driver (older than 580) is not supported. The 13.2 line's own branch is R595, and NVIDIA says newly enabled features of a later 13.x release need that branch or newer, so a driver between 580 and 595 can lack those features. Only `580.178.04` was run here; other versions are not verified. Check yours with `nvidia-smi` (the `Driver Version` field).
 
 **Minimum Compose plugin: v2.26.0.** The unit suite (INF-U-007, run by
 `./scripts/gate.sh`) calls `docker compose -f docker-compose.yaml --profile '*'

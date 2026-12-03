@@ -4,7 +4,9 @@
 #
 # Ubuntu 24.04's base CUDA runtime satisfies requires-python>=3.11 with its stock
 # python3 (3.12) -- no deadsnakes/PPA needed, unlike the 22.04-based tags.
-FROM nvidia/cuda:12.6.3-runtime-ubuntu24.04@sha256:92906d87596d638d35015c6353053121bd299d25943b875763321653884ba924
+# CUDA line tracks the one the locked torch wheels bundle (uv.lock: nvidia-cuda-runtime
+# 13.2.x); host driver floor is >=580 (CUDA 13.x minor-version compatibility), 05 §3.
+FROM nvidia/cuda:13.2.1-runtime-ubuntu24.04@sha256:4c17c2e7474ca1d470428b25e87e95756f51e7da3b663859894a03bc5a7ebdae
 
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
