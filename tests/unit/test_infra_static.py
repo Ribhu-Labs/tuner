@@ -271,6 +271,50 @@ def test_mlflow_server_is_not_older_than_locked_client():
             assert word in found, (dockerfile, lock, found)
 
 
+def _require_cuda_violations(dockerfile: str, spec: str, guide: str) -> list[str]:
+    """Reasons the image's NVIDIA_REQUIRE_CUDA start-up check is not exactly the driver floor
+    that 05 §3 and the getting-started guide state."""
+    floors = {
+        name: set(re.findall(r"driver >= (\d+)", text))
+        for name, text in (("05", spec), ("00", guide))
+    }
+    if any(len(found) != 1 for found in floors.values()) or floors["05"] != floors["00"]:
+        return [f"docs do not state one common driver floor: {floors}"]
+    (floor,) = floors["05"]
+    values = re.findall(r'^ENV NVIDIA_REQUIRE_CUDA="?([^"\n]*)"?\s*$', dockerfile, re.M)
+    if values != [f"driver>={floor}"]:
+        return [f"expected one ENV NVIDIA_REQUIRE_CUDA=driver>={floor}, found {values}"]
+    return []
+
+
+def test_trainer_start_up_check_is_the_documented_driver_floor():
+    """INF-U-020: docker/trainer.Dockerfile overrides the base image's NVIDIA_REQUIRE_CUDA with
+    exactly `driver>=<floor>`, the floor 05 §3 and docs/00-getting-started.md both state (#233)."""
+    assert (
+        _require_cuda_violations(
+            (REPO_ROOT / "docker/trainer.Dockerfile").read_text(),
+            (REPO_ROOT / "docs/spec/05-infrastructure.md").read_text(),
+            (REPO_ROOT / "docs/00-getting-started.md").read_text(),
+        )
+        == []
+    )
+
+    docs = "NVIDIA driver >= 580"
+    for dockerfile, spec, guide, expected in [
+        ('ENV NVIDIA_REQUIRE_CUDA="driver>=580"\n', docs, docs, []),
+        ("ENV NVIDIA_REQUIRE_CUDA=driver>=580\n", docs, docs, []),
+        ("FROM x\n", docs, docs, ["found []"]),  # inherited base value, not overridden
+        ('ENV NVIDIA_REQUIRE_CUDA="driver>=570"\n', docs, docs, ["driver>=580"]),
+        ('ENV NVIDIA_REQUIRE_CUDA="cuda>=13.2 driver>=580"\n', docs, docs, ["driver>=580"]),
+        ('ENV NVIDIA_REQUIRE_CUDA="driver>=580"\n', docs, "driver >= 590", ["common"]),
+        ('ENV NVIDIA_REQUIRE_CUDA="driver>=580"\n', "no floor", docs, ["common"]),
+    ]:
+        found = "\n".join(_require_cuda_violations(dockerfile, spec, guide))
+        assert bool(found) == bool(expected), (dockerfile, spec, guide, found)
+        for word in expected:
+            assert word in found, (dockerfile, spec, guide, found)
+
+
 # --- Hugging Face interaction (built at T09, once tuner.models exists) -------------
 
 
