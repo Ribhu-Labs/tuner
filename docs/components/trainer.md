@@ -71,6 +71,11 @@ metrics: loss, eval_loss, train_loss, grad_norm, learning_rate,
          train/eval_runtime + samples/steps_per_second, epoch, total_flos
 ```
 
+The `pkg.torch` value is from the run that was captured, on torch 2.13.0
+(CUDA 13.0). It is not the version the repo pins: `uv.lock` now locks torch
+2.15.0 on the CUDA 13.2 line, and a manifest from a current run records that
+one.
+
 For the full artifact-layout and registry-manifest schemas, see
 [Data contracts §5](../spec/02-data-contracts.md).
 
