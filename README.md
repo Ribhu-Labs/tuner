@@ -11,7 +11,7 @@ Each stage is a stateless CLI that reads from one object-storage tier (MinIO loc
 
 ## Status
 
-The MVP slice is implemented and fully verified (T01–T15 of the build plan): its test suite passes end to end, and T15's hardening pass ran the real product path for real — `google/gemma-4-E4B-it` QLoRA fine-tuned on a genuine CUDA GPU, the adapter reloaded independently via PEFT, the nightly slow lane (container structure + a 120,000-record scale smoke) green, and the IAM matrix and pickle-free artifact guarantees reverified against the live stack. See [docs/spec/07-build-plan.md](docs/spec/07-build-plan.md) for exactly what that covers.
+The MVP slice is implemented and fully verified (T01–T15 of the build plan): its test suite passes end to end, and T15's hardening pass ran the real product path for real — `google/gemma-4-E4B-it` QLoRA fine-tuned on a genuine CUDA GPU, the adapter reloaded independently via PEFT, the nightly slow lane (container structure + a 120,000-record scale smoke) green, and the IAM matrix and pickle-free artifact guarantees reverified against the live stack. That GPU run used the host-venv fallback with torch 2.13.0 and CUDA 13.0 wheels (host driver not recorded, trainer image not used); no `train` or `smoke` run has been made on the current torch 2.15.0 / CUDA 13.2 stack (see [docs/00-getting-started.md §5](docs/00-getting-started.md), "Scope of that run"). See [docs/spec/07-build-plan.md](docs/spec/07-build-plan.md) for exactly what that covers.
 
 ## Documentation
 
@@ -44,8 +44,8 @@ CUDA GPU (`train`/`smoke` exit 2 without one, naming the fallback below). For a
 CPU-only, fixture-scale dry run first, see
 [docs/00-getting-started.md](docs/00-getting-started.md) instead.
 
-GPU stages (`train`, `smoke`) ran via the host-`uv`-venv fallback for T15's own
-real-GPU verification (`uv sync --extra dev --extra train`, then the same `tuner run` command
+GPU stages (`train`, `smoke`) ran via the host-`uv`-venv fallback, on torch 2.13.0 with CUDA 13.0
+wheels, for T15's own real-GPU verification (`uv sync --extra dev --extra train`, then the same `tuner run` command
 above — no Docker GPU passthrough needed on this box). `docker compose`'s own
 `trainer`/`smoke` services (which request `nvidia` GPU passthrough) are spec'd but
 not yet run-verified end to end; either path uses the same commands and env vars
