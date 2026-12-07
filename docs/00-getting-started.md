@@ -8,8 +8,8 @@ with Docker and a CLI, but have never touched Tuner before.
 Every command below was actually run against this repository while writing
 this page (see "Run-verified in T15" in §5, which goes further than that —
 it's the one part of this page run for real against the actual `gemma-e4b`
-model on real GPU hardware, on the earlier CUDA 12 toolchain, not the current
-CUDA 13 one) — nothing here is inferred from the spec alone.
+model on real GPU hardware, on an earlier torch/CUDA stack than the current one)
+— nothing here is inferred from the spec alone.
 
 ## Prerequisites
 
@@ -289,13 +289,7 @@ Either way it also needs:
 **Run-verified in T15** (build-plan task T15, [docs/spec/07-build-plan.md](spec/07-build-plan.md);
 suite case `TRN-G-020`), on a real CUDA GPU, against the real `google/gemma-4-E4B-it`
 checkpoint (~16 GB, downloaded from Hugging Face) — not just spec- and code-verified
-like the rest of this page. **Toolchain it ran on:** the repository state of that
-run (commit `53ce881`) locked torch 2.13.0 and based the `trainer` image on
-`nvidia/cuda:12.6.2-runtime-ubuntu24.04`, a CUDA 12 stack; the host driver
-version was not recorded. The repository has since moved to torch 2.15.0 with
-CUDA 13.2 wheels and a CUDA 13.2.1 image base (the floor in the Prerequisites
-note), and no `train` or `smoke` run has been made on that stack, so this
-claim does not cover it. `uv run tuner run --config configs/pipeline.yaml`, run
+like the rest of this page. `uv run tuner run --config configs/pipeline.yaml`, run
 against a copy of the config with `judge.model: mock-judge` set as described above
 (the shipped file's blank default was corrected back to fail-fast after this run, in
 T15 round-1 review — see the `CORE-U-001` footnote in
@@ -318,6 +312,13 @@ without an explicit exclusion made PEFT try (and fail) to LoRA-inject them too (
 footnote); and the CUDA-runtime trainer/smoke Docker image failed to build at all
 until fixed, because its base image's own default user already claims uid 1000 (see
 [05-infrastructure.md](spec/05-infrastructure.md)).
+
+**Scope of that run.** It used the host-venv fallback (the Docker image was not
+used) with torch 2.13.0 and CUDA 13.0 wheels, as locked in `uv.lock` when the run
+was documented (commit `c463af6`); the host driver version was not recorded. The
+repository has since moved to torch 2.15.0 with CUDA 13.2 wheels (the floor in
+the Prerequisites note), and no `train` or `smoke` run has been made on that
+stack, so the run above does not cover it.
 
 ## Exit codes
 
