@@ -8,7 +8,8 @@ with Docker and a CLI, but have never touched Tuner before.
 Every command below was actually run against this repository while writing
 this page (see "Run-verified in T15" in §5, which goes further than that —
 it's the one part of this page run for real against the actual `gemma-e4b`
-model on real GPU hardware) — nothing here is inferred from the spec alone.
+model on real GPU hardware, on an earlier torch/CUDA stack than the current one)
+— nothing here is inferred from the spec alone.
 
 ## Prerequisites
 
@@ -311,6 +312,13 @@ without an explicit exclusion made PEFT try (and fail) to LoRA-inject them too (
 footnote); and the CUDA-runtime trainer/smoke Docker image failed to build at all
 until fixed, because its base image's own default user already claims uid 1000 (see
 [05-infrastructure.md](spec/05-infrastructure.md)).
+
+**Scope of that run.** It used the host-venv fallback (the Docker image was not
+used) with torch 2.13.0 and CUDA 13.0 wheels, as locked in `uv.lock` when the run
+was documented (commit `c463af6`); the host driver version was not recorded. The
+repository has since moved to torch 2.15.0 with CUDA 13.2 wheels (the floor in
+the Prerequisites note), and no `train` or `smoke` run has been made on that
+stack, so the run above does not cover it.
 
 ## Exit codes
 
