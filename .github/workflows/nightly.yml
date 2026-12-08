@@ -102,9 +102,11 @@ jobs:
         # level would otherwise silently pass this job. CLI-I-014 (tests/integration/
         # test_driver.py) carries `slow` too; it needs only what this job already has:
         # MinIO from .env, the seeded HF cache (the step above), and its own in-process
-        # mock judge.
+        # mock judge. HF_HUB_OFFLINE=1 as in the E2E step below, after the seed step (#222):
+        # CLI-I-014 hung once, and live Hub requests were a suspect.
         run: |
           set -a; . ./.env; set +a
+          export HF_HUB_OFFLINE=1
           uv run pytest -m slow
 
       - name: CPU E2E steel thread
