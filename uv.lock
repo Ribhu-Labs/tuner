@@ -4402,7 +4402,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.4" },
     { name = "safetensors", specifier = ">=0.4" },
-    { name = "torch", marker = "extra == 'train'", specifier = ">=2.3" },
+    { name = "torch", marker = "extra == 'train'", specifier = ">=2.6" },
     { name = "transformers", specifier = ">=5.0" },
     { name = "uvicorn", marker = "extra == 'dev'", specifier = ">=0.30" },
 ]
