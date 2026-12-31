@@ -50,7 +50,7 @@ Everything is checked in except per-person settings and the manager's state.
 | Path | Role |
 | :--- | :--- |
 | `.claude/settings.json` | declares the `ponytail`, `mattpocock` and `teamflow` plugin marketplaces and enables all three plugins; allows `Bash(tf *)` (without it auto mode refuses `tf` writes); sets `crossSessionInbound: accept` and `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
-| `.claude/teamflow.json` | teamflow's per-repository config: `forge` (`github`), `remote`, `base`, `tdd`, `teamflow_auto_approve` and the loop bounds. `teamflow-config` prints the effective values and rejects unknown keys with exit 2 |
+| `.claude/teamflow.json` | teamflow's per-repository config: `forge` (`github`), `remote`, `base`, `tdd`, `teamflow_auto_approve`, `needs_discussion` and the loop bounds. `teamflow-config` prints the effective values and rejects unknown keys with exit 2 |
 | `.claude/settings.local.json` | per-person overrides; gitignored |
 | `CLAUDE.md` | conventions and hard rules; loaded by every agent |
 | `scripts/gate.sh` | the merge gate, the single definition of green; the implementer runs it locally and CI runs it ([spec/10 §4](spec/10-code-review.md)) |
@@ -58,8 +58,8 @@ Everything is checked in except per-person settings and the manager's state.
 | `.github/pull_request_template.md` | the PR body `tf pr create` requires filled in |
 | `.manager-state.json` | the manager's loop state; created on first run; gitignored |
 
-The values in `.claude/teamflow.json` (`tdd`, `teamflow_auto_approve`, the loop bounds) are
-stated only there; what the keys mean is in teamflow's
+The values in `.claude/teamflow.json` (`tdd`, `teamflow_auto_approve`, `needs_discussion`, the loop
+bounds) are stated only there; what the keys mean is in teamflow's
 [docs/setup.md](https://github.com/Ribhu-Labs/teamflow/blob/main/docs/setup.md). The file takes
 no unknown keys: a config that has one makes every `tf` command exit 2.
 
@@ -142,7 +142,15 @@ nothing. The leads and workers are never started by hand.
 State the goal in plain words. The manager routes it as the skill's routing table says
 (vague goal to research, "fix #12, #15" to implementation, and so on). It stops for your
 approval of the `impl-lead` unit plan before any implementer is spawned, unless the skill's
-auto-approval conditions hold (`teamflow_auto_approve` in `.claude/teamflow.json`).
+auto-approval conditions hold (`teamflow_auto_approve` in `.claude/teamflow.json`). At every
+value below `high`, a plan that touches a file on the skill's sensitive list (`.claude/`,
+`.github/`, `scripts/gate.sh`, any `CLAUDE.md` and others) still waits for you.
+
+`needs_discussion` in the same file says who decides an Issue labelled `needs-discussion`: you
+(`human`) or a research team (`research`). At `research` no subject is reserved for you, and
+work built on a decision can merge before you read it. To list the decisions, run
+`tf issue list --state all --label decided-by-research`; to overrule one, see "Undecided
+Issues" in teamflow's `docs/setup.md`.
 
 ## 5. Verify the stack
 

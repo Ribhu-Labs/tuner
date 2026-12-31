@@ -3,6 +3,7 @@
   "remote": "origin",
   "base": "main",
   "tdd": "required",
-  "teamflow_auto_approve": "low",
+  "teamflow_auto_approve": "medium",
+  "needs_discussion": "research",
   "loop": {"exit_severity_threshold": "medium", "max_open_issues_to_continue": 0}
 }
