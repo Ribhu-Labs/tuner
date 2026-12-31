@@ -39,9 +39,8 @@ copy of a teamflow agent would bypass the plugin's spawn hook, which only police
 | The main worktree on `main` | `tf` and `teamflow-config` read `.claude/teamflow.json` from the main worktree and stop (exit 2) on any other branch; all work happens in separate worktrees | `git worktree list` |
 | Push access to the remote; the branch ruleset applied (step 4) | review-lead's merge is enforced server-side only with the ruleset | repo settings |
 
-`.claude/settings.json` also sets `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`. teamflow's docs
-do not recommend that setting and have not tested it with teamflow: if the leads behave
-oddly, set it to `0`.
+Leave `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` unset: teamflow's docs do not recommend it. If you
+have it on and the leads behave oddly, set it to `0`.
 
 ## 3. Files that define the stack
 
@@ -49,9 +48,9 @@ Everything is checked in except per-person settings and the manager's state.
 
 | Path | Role |
 | :--- | :--- |
-| `.claude/settings.json` | declares the `ponytail`, `mattpocock` and `teamflow` plugin marketplaces and enables all three plugins; allows `Bash(tf *)` (without it auto mode refuses `tf` writes); sets `crossSessionInbound: accept` and `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| `.claude/settings.json` | declares the `ponytail`, `mattpocock` and `teamflow` plugin marketplaces and enables all three plugins; allows `Bash(tf *)` (without it auto mode refuses `tf` writes) |
 | `.claude/teamflow.json` | teamflow's per-repository config: `forge` (`github`), `remote`, `base`, `tdd`, `teamflow_auto_approve` and the loop bounds. `teamflow-config` prints the effective values and rejects unknown keys with exit 2 |
-| `.claude/settings.local.json` | per-person overrides; gitignored |
+| `.claude/settings.local.json` | per-person overrides, such as model versions (section 1) and `crossSessionInbound`; gitignored, and not copied into new worktrees |
 | `CLAUDE.md` | conventions and hard rules; loaded by every agent |
 | `scripts/gate.sh` | the merge gate, the single definition of green; the implementer runs it locally and CI runs it ([spec/10 §4](spec/10-code-review.md)) |
 | `.github/workflows/gate.yml` | CI: the job `gate` (the required check) sets up the environment, then runs `scripts/gate.sh` |
