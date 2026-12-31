@@ -13,10 +13,10 @@ The day-to-day rules (file ownership, handoffs, the review gate) are in
 ## 1. What the stack is
 
 One session, started as the manager (`claude --agent teamflow:manager`), which spawns the
-research, implementation and review leads; every handoff runs through it. The roles, who
+research, implementation and audit leads and the code reviewer; every handoff runs through it. The roles, who
 spawns whom and the handoff rules are the plugin's `teamflow:workflow` skill, and effort,
 tools and spawn limits are the plugin's too, so none of them is listed here. The agent files
-name a model tier (leads `opus`, workers `sonnet`, manager `inherit`). This repo pins no
+name a model tier (leads and code reviewer `opus`, workers `sonnet`, manager `inherit`). This repo pins no
 version, so each tier runs what your account's alias points at. To choose one yourself, set
 `ANTHROPIC_DEFAULT_OPUS_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` under `env` in
 `.claude/settings.local.json` (teamflow `docs/setup.md`, Models). A lead
@@ -37,7 +37,7 @@ copy of a teamflow agent would bypass the plugin's spawn hook, which only police
 | `gh` authenticated with `repo` scope | `tf` (forge `github`) reaches every Issue and PR through it; with no login, `tf` stops with exit 2 and never falls back | `gh auth status` |
 | `uv`, Docker, a filled-in `.env` | the gate runs the integration tests against MinIO and MLflow | `cp .env.example .env`, then see [00-getting-started.md](00-getting-started.md) |
 | The main worktree on `main` | `tf` and `teamflow-config` read `.claude/teamflow.json` from the main worktree and stop (exit 2) on any other branch; all work happens in separate worktrees | `git worktree list` |
-| Push access to the remote; the branch ruleset applied (step 4) | review-lead's merge is enforced server-side only with the ruleset | repo settings |
+| Push access to the remote; the branch ruleset applied (step 4) | the reviewed merge is enforced server-side only with the ruleset | repo settings |
 
 Leave `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` unset: teamflow's docs do not recommend it. If you
 have it on and the leads behave oddly, set it to `0`.
@@ -94,7 +94,7 @@ asks you to trust and install them. Accept, or install by hand:
 /plugin install teamflow@teamflow
 ```
 
-teamflow depends on `ponytail@ponytail` (the simplicity-reviewer's engine) and
+teamflow depends on `ponytail@ponytail` (the simplicity-auditor's engine) and
 `mattpocock-skills@mattpocock` and installs both from their own marketplaces; a copy synced
 from claude.ai does not satisfy the dependency. `mattpocock-skills` also supplies `/grilling`,
 which you can use at intake to stress-test a goal before it reaches the manager.
@@ -163,11 +163,11 @@ Run these in order. Each is cheap and each catches a distinct failure.
 3. `gh` works for `tf`. `tf pr list` runs without error.
 4. Dry-run the implementation path on a trivial Issue (a typo in a doc). `impl-lead` must
    return a plan table and wait for approval (or state why it auto-approved), the implementer
-   must work inside its worktree, the PR must reach exactly one `review-lead` per round that
-   claims it (a pending `teamflow/code-review` status), and the merge must come from
-   review-lead's `APPROVE`, not from the implementer.
+   must work inside its worktree, the PR must reach exactly one reviewer per round that claims
+   it (a pending `teamflow/code-review` status): `code-reviewer`, or `audit-lead` in an audit
+   round. The merge must come from that reviewer's `APPROVE`, not from the implementer.
 5. Dry-run the review path. Tell the manager: "Review what we built, diff-review mode, no PRs
-   listed, stop after the report." A healthy run spawns five reviewers, files no duplicate
+   listed, stop after the report." A healthy run spawns five auditors, files no duplicate
    Issues, and reports a count and highest severity.
 
 Clean up after steps 4-5: `git worktree list`, then `git worktree remove` for each leftover,
