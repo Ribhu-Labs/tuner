@@ -16,10 +16,10 @@ One session, started as the manager (`claude --agent teamflow:manager`), which s
 research, implementation and review leads; every handoff runs through it. The roles, who
 spawns whom and the handoff rules are the plugin's `teamflow:workflow` skill, and effort,
 tools and spawn limits are the plugin's too, so none of them is listed here. The agent files
-name a model tier (leads `opus`, workers `sonnet`, manager `inherit`); this repo pins the
-tiers in `.claude/settings.json` `env`: `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5` and
-`ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-5`. Those variables apply to every Claude
-Code session opened in this repo, yours included (teamflow `docs/setup.md`, Models). A lead
+name a model tier (leads `opus`, workers `sonnet`, manager `inherit`). This repo pins no
+version, so each tier runs what your account's alias points at. To choose one yourself, set
+`ANTHROPIC_DEFAULT_OPUS_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` under `env` in
+`.claude/settings.local.json` (teamflow `docs/setup.md`, Models). A lead
 can also be started alone (`claude --agent teamflow:impl-lead`) and then reports to you; a
 lone impl-lead has no manager to hand its PRs to, so it reports them open and unreviewed.
 
@@ -170,8 +170,8 @@ is still green.
 
 ## 6. Changing the stack
 
-- To change a tier's model, edit the variable in `.claude/settings.json` (above) on a
-  branch; use a full ID the account can run, since a typo fails every agent of that tier.
+- To change a tier's model, set its variable in your `.claude/settings.local.json` (section 1);
+  use a full ID the account can run, since a typo fails every agent of that tier.
 - The agent definitions ship with the plugin. To change a tool list or a prompt,
   change teamflow upstream (or fork its marketplace and point `extraKnownMarketplaces` at the
   fork); do not add a local copy under `.claude/agents/`.
