@@ -50,7 +50,7 @@ Everything is checked in except per-person settings and the manager's state.
 | :--- | :--- |
 | `.claude/settings.json` | declares the `ponytail`, `mattpocock` and `teamflow` plugin marketplaces and enables all three plugins; allows `Bash(tf *)` (without it auto mode refuses `tf` writes) |
 | `.claude/teamflow.json` | teamflow's per-repository config: `forge` (`github`), `remote`, `base`, `tdd`, `teamflow_auto_approve`, `needs_discussion` and the loop bounds. `teamflow-config` prints the effective values and rejects unknown keys with exit 2 |
-| `.claude/settings.local.json` | per-person overrides, such as model versions (section 1) and `crossSessionInbound`; gitignored, and not copied into new worktrees |
+| `.claude/settings.local.json` | per-person overrides, such as model versions (section 1); gitignored |
 | `CLAUDE.md` | conventions and hard rules; loaded by every agent |
 | `scripts/gate.sh` | the merge gate, the single definition of green; the implementer runs it locally and CI runs it ([spec/10 §4](spec/10-code-review.md)) |
 | `.github/workflows/gate.yml` | CI: the job `gate` (the required check) sets up the environment, then runs `scripts/gate.sh` |
