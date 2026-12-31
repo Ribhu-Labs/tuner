@@ -24,7 +24,7 @@ still apply the moment a second agent joins.
 | Per-stage specs | [docs/spec/03-components/](spec/03-components/) |
 | Test cases, tagged by ID | [docs/spec/08-test-specs/](spec/08-test-specs/README.md) |
 | Branch / commit / merge-gate rules | [docs/spec/09-git-workflow.md](spec/09-git-workflow.md) |
-| The per-PR review and merge (review-lead + five specialists) | [docs/spec/10-code-review.md](spec/10-code-review.md) |
+| The per-PR review and merge (one code reviewer, or the audit team) | [docs/spec/10-code-review.md](spec/10-code-review.md) |
 
 The specs are normative. If one is ambiguous or wrong, stop and say so — don't
 improvise architecture or invent a name variant.
