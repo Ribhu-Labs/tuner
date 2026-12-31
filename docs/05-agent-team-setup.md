@@ -16,10 +16,10 @@ One session, started as the manager (`claude --agent teamflow:manager`), which s
 research, implementation and review leads; every handoff runs through it. The roles, who
 spawns whom and the handoff rules are the plugin's `teamflow:workflow` skill, and effort,
 tools and spawn limits are the plugin's too, so none of them is listed here. The agent files
-name a model tier (leads `opus`, workers `sonnet`, manager `inherit`); this repo pins the
-tiers in `.claude/settings.json` `env`: `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5` and
-`ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-5`. Those variables apply to every Claude
-Code session opened in this repo, yours included (teamflow `docs/setup.md`, Models). A lead
+name a model tier (leads `opus`, workers `sonnet`, manager `inherit`). This repo pins no
+version, so each tier runs what your account's alias points at. To choose one yourself, set
+`ANTHROPIC_DEFAULT_OPUS_MODEL` and `ANTHROPIC_DEFAULT_SONNET_MODEL` under `env` in
+`.claude/settings.local.json` (teamflow `docs/setup.md`, Models). A lead
 can also be started alone (`claude --agent teamflow:impl-lead`) and then reports to you; a
 lone impl-lead has no manager to hand its PRs to, so it reports them open and unreviewed.
 
@@ -39,9 +39,8 @@ copy of a teamflow agent would bypass the plugin's spawn hook, which only police
 | The main worktree on `main` | `tf` and `teamflow-config` read `.claude/teamflow.json` from the main worktree and stop (exit 2) on any other branch; all work happens in separate worktrees | `git worktree list` |
 | Push access to the remote; the branch ruleset applied (step 4) | review-lead's merge is enforced server-side only with the ruleset | repo settings |
 
-`.claude/settings.json` also sets `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`. teamflow's docs
-do not recommend that setting and have not tested it with teamflow: if the leads behave
-oddly, set it to `0`.
+Leave `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` unset: teamflow's docs do not recommend it. If you
+have it on and the leads behave oddly, set it to `0`.
 
 ## 3. Files that define the stack
 
@@ -49,9 +48,9 @@ Everything is checked in except per-person settings and the manager's state.
 
 | Path | Role |
 | :--- | :--- |
-| `.claude/settings.json` | declares the `ponytail`, `mattpocock` and `teamflow` plugin marketplaces and enables all three plugins; allows `Bash(tf *)` (without it auto mode refuses `tf` writes); sets `crossSessionInbound: accept` and `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| `.claude/settings.json` | declares the `ponytail`, `mattpocock` and `teamflow` plugin marketplaces and enables all three plugins; allows `Bash(tf *)` (without it auto mode refuses `tf` writes) |
 | `.claude/teamflow.json` | teamflow's per-repository config: `forge` (`github`), `remote`, `base`, `tdd`, `teamflow_auto_approve`, `needs_discussion` and the loop bounds. `teamflow-config` prints the effective values and rejects unknown keys with exit 2 |
-| `.claude/settings.local.json` | per-person overrides; gitignored |
+| `.claude/settings.local.json` | per-person overrides, such as model versions (section 1); gitignored |
 | `CLAUDE.md` | conventions and hard rules; loaded by every agent |
 | `scripts/gate.sh` | the merge gate, the single definition of green; the implementer runs it locally and CI runs it ([spec/10 §4](spec/10-code-review.md)) |
 | `.github/workflows/gate.yml` | CI: the job `gate` (the required check) sets up the environment, then runs `scripts/gate.sh` |
@@ -178,8 +177,8 @@ is still green.
 
 ## 6. Changing the stack
 
-- To change a tier's model, edit the variable in `.claude/settings.json` (above) on a
-  branch; use a full ID the account can run, since a typo fails every agent of that tier.
+- To change a tier's model, set its variable in your `.claude/settings.local.json` (section 1);
+  use a full ID the account can run, since a typo fails every agent of that tier.
 - The agent definitions ship with the plugin. To change a tool list or a prompt,
   change teamflow upstream (or fork its marketplace and point `extraKnownMarketplaces` at the
   fork); do not add a local copy under `.claude/agents/`.
