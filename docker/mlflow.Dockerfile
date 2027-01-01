@@ -6,5 +6,5 @@
 # The server tag must be no older than the mlflow client locked in uv.lock
 # (spec 05 section 1, "MLflow client and server versions").
 # boto3 is pinned exactly and bumped by hand (spec 09 section 8).
-FROM ghcr.io/mlflow/mlflow:v3.18.0@sha256:257204c77980b0f3450a26eb6089e487603fcdd4509529eadaf88f90669f5c13
+FROM ghcr.io/mlflow/mlflow:v3.18.2@sha256:fd627a926b12cc242fa12617b5709dfe3b272a842b85ede1d7117a3edd4ee5e7
 RUN pip install --no-cache-dir boto3==1.44.4
